@@ -74,7 +74,7 @@ A `.zip` of the app is attached to each release as well.
 
 Mac-pleSEA keeps a one-time backup of Nexon's DirectX files in `~/Library/Application Support/Mac-pleSEA/backup`, taken while they are untouched, and restores them before installing a different layer. Picking Nexon original puts everything back. A launcher update from Nexon also restores its own files, so pick your layer and launch again afterwards.
 
-D3DMetal's Mac-side libraries are installed as symlinks to one shared library, as Apple ships them. Copying them as separate files gives each DLL its own state, and MapleStory then crashes on start.
+D3DMetal's Mac-side libraries are installed as symlinks to one shared library, as Apple ships them. Copying them as separate files gives each DLL its own state, and MapleStory then crashes about 15 seconds after the security screen. The full investigation, cause and manual fix are in [docs/D3DMETAL.md](docs/D3DMETAL.md).
 
 ## Build from source
 
