@@ -37,37 +37,6 @@ enum Engine: String, CaseIterable, Identifiable {
     var supportsOverlay: Bool { self != .original }
 }
 
-// MARK: - First-run setup, following the community MapleSEA-on-Mac guide
-
-enum SetupStep: Int, CaseIterable, Identifiable {
-    case nexonLauncher, seaClient, launchArgs, gameApp
-    var id: Int { rawValue }
-    var title: String {
-        switch self {
-        case .nexonLauncher: return "Install Nexon's Mac launcher"
-        case .seaClient: return "Install MapleSEA into it"
-        case .launchArgs: return "Point the wrapper at MapleSEA"
-        case .gameApp: return "Add the game app"
-        }
-    }
-    var detail: String {
-        switch self {
-        case .nexonLauncher: return "Download MapleStory for Mac from Nexon, install it and open it once"
-        case .seaClient: return "Download the MapleSEA installer, then choose it here"
-        case .launchArgs: return "Writes a locked launch file so the wrapper starts MapleSEA"
-        case .gameApp: return "Copies MapleStory.app from the launcher to Applications"
-        }
-    }
-    var actionLabel: String {
-        switch self {
-        case .nexonLauncher: return "Open download page"
-        case .seaClient: return "Choose installer"
-        case .launchArgs: return "Write file"
-        case .gameApp: return "Copy app"
-        }
-    }
-}
-
 @MainActor
 final class LauncherModel: ObservableObject {
     @Published var installed: Engine? = nil
@@ -155,13 +124,17 @@ final class LauncherModel: ObservableObject {
 
     func refreshSetup() {
         var s = Set<SetupStep>()
+        let seaInstalled = fm.fileExists(atPath: seaExe)
         if fm.fileExists(atPath: nexonApp) && fm.fileExists(atPath: bottle + "/drive_c") { s.insert(.nexonLauncher) }
-        if fm.fileExists(atPath: seaExe) { s.insert(.seaClient) }
+        if seaInstalled || fm.fileExists(atPath: home + "/Library/Caches/Mac-pleSEA/client/ready") { s.insert(.download) }
+        if seaInstalled { s.insert(.install) }
         if let text = try? String(contentsOfFile: launchArgsFile, encoding: .utf8), text.contains("MapleStorySEA"),
            run("/usr/bin/stat", ["-f", "%Sf", launchArgsFile]).out.contains("uchg") { s.insert(.launchArgs) }
         if fm.fileExists(atPath: gameApp + "/Contents/Info.plist") { s.insert(.gameApp) }
         // Lets the README screenshot show the setup trail on a machine that is already set up
-        if ProcessInfo.processInfo.environment["MACPLESEA_PREVIEW_SETUP"] != nil { s = [.nexonLauncher] }
+        if let n = ProcessInfo.processInfo.environment["MACPLESEA_PREVIEW_SETUP"], let k = Int(n) {
+            s = Set(SetupStep.allCases.prefix(k))
+        }
         if s != done { done = s }
     }
 
@@ -180,35 +153,13 @@ final class LauncherModel: ObservableObject {
 
     // MARK: Setup actions
 
-    func perform(_ step: SetupStep) {
-        switch step {
-        case .nexonLauncher:
-            NSWorkspace.shared.open(URL(string: "https://www.nexon.com/maplestory/")!)
-        case .seaClient:
-            let panel = NSOpenPanel()
-            panel.title = "Choose the MapleSEA installer"
-            panel.allowedContentTypes = [.init(filenameExtension: "exe")!]
-            panel.directoryURL = URL(fileURLWithPath: home + "/Downloads")
-            guard panel.runModal() == .OK, let url = panel.url else { return }
-            work("Installer running") { m in
-                let r = m.run(m.installerWine, [url.path])
-                return r.status == 0 ? nil : "The installer exited with an error"
-            }
-        case .launchArgs:
-            work("Writing launch file") { m in
-                let f = m.launchArgsFile
-                if m.fm.fileExists(atPath: f) { m.run("/usr/bin/chflags", ["nouchg", f]) }
-                do { try Self.launchArgs.write(toFile: f, atomically: false, encoding: .utf8) }
-                catch { return "Could not write the launch file" }
-                // The wrapper deletes this file on every launch unless it is locked
-                return m.run("/usr/bin/chflags", ["uchg", f]).status == 0 ? nil : "Could not lock the launch file"
-            }
-        case .gameApp:
-            work("Copying app") { m in
-                let r = m.run("/usr/bin/ditto", [m.wrapper + "/MapleStory.app", m.gameApp])
-                return r.status == 0 ? nil : "Could not copy MapleStory.app"
-            }
-        }
+    /// The wrapper deletes this file on every launch unless it is locked
+    nonisolated func writeLaunchArgs() -> String? {
+        let f = launchArgsFile
+        if fm.fileExists(atPath: f) { run("/usr/bin/chflags", ["nouchg", f]) }
+        do { try Self.launchArgs.write(toFile: f, atomically: false, encoding: .utf8) }
+        catch { return "Could not write the launch file" }
+        return run("/usr/bin/chflags", ["uchg", f]).status == 0 ? nil : "Could not lock the launch file"
     }
 
     func downloadDXMT() {

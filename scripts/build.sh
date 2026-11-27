@@ -10,7 +10,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 
 # Universal binary: Apple Silicon is the target, Intel builds for completeness
 for arch in arm64 x86_64; do
-  swiftc -O -swift-version 5 -parse-as-library -target $arch-apple-macos14 Sources/*.swift -o "$OUT/Mac-pleSEA-$arch"
+  swiftc -O -swift-version 5 -enable-bare-slash-regex -parse-as-library -target $arch-apple-macos14 Sources/*.swift -o "$OUT/Mac-pleSEA-$arch"
 done
 lipo -create "$OUT/Mac-pleSEA-arm64" "$OUT/Mac-pleSEA-x86_64" -output "$OUT/Mac-pleSEA"
 

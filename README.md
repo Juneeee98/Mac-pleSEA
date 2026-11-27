@@ -3,7 +3,7 @@
 An unofficial Mac launcher for MapleStory SEA. It sets MapleSEA up inside Nexon's own MapleStory Mac wrapper, lets you pick how the game's DirectX 11 reaches Metal, and starts the game.
 
 <p align="center">
-  <img src="docs/setup-light.png" width="360" alt="Mac-pleSEA setup steps">
+  <img src="docs/setup-light.png" width="360" alt="Mac-pleSEA downloading the MapleSEA client, file 15 of 40">
   <img src="docs/screenshot-dark.png" width="360" alt="Mac-pleSEA graphics layer picker">
 </p>
 
@@ -11,12 +11,15 @@ Not affiliated with, endorsed by or supported by Nexon or the MapleStory SEA pub
 
 ## What it does
 
-**Setup**, following the steps of a community guide on running MapleSEA through the Mac client Nexon released for MapleStory (GMS):
+**One-click setup.** Press Install everything and the app runs each step in order, with progress and resumable downloads:
 
-1. Install Nexon's MapleStory Mac launcher and open it once
-2. Install MapleSEA into the launcher's Wine environment with the installer you download
-3. Write a locked `.ms-launch-args` file so the wrapper starts MapleSEA instead of opening Nexon's website
-4. Copy `MapleStory.app` from the launcher to Applications
+1. **Nexon's Mac launcher**, downloaded from Nexon's own update feed and checked against Nexon's Ed25519 signing key before it is unpacked to Applications. No administrator password. Nexon's Wine then creates its bottle on first use
+2. **The MapleSEA full client**, read from the [official download page](https://www.maplesea.com/download/gameclient) so it is always the current version. Every part is checked against the MD5 the page lists, and interrupted downloads resume
+3. **Silent install** of the client into Nexon's Wine (the client ships an Inno Setup installer), then the page's latest minor patch. The downloaded parts, about 80 GB, are removed afterwards
+4. **A locked `.ms-launch-args`** so the wrapper starts MapleSEA instead of opening Nexon's website
+5. **`MapleStory.app`** copied to Applications, and DXMT fetched so a Metal layer is ready for the first launch
+
+It checks for about 165 GB of free space before downloading, since the parts and the installed game are on disk together for a while.
 
 **Graphics layer**, switchable before each launch:
 
@@ -31,11 +34,11 @@ Not affiliated with, endorsed by or supported by Nexon or the MapleStory SEA pub
 
 ## Install
 
-1. Download `Mac-pleSEA.zip` from [Releases](../../releases) and move `Mac-pleSEA.app` to Applications
-2. The app is not notarized, so the first time, right-click it and choose Open. Or run `xattr -dr com.apple.quarantine /Applications/Mac-pleSEA.app`
-3. Follow the setup steps in the app
+1. Download `Mac-pleSEA.zip` and its `.sha256` from [Releases](../../releases), and check it: `shasum -a 256 -c Mac-pleSEA.zip.sha256`
+2. Move `Mac-pleSEA.app` to Applications. It is ad-hoc signed, not notarized, so open it with right-click → Open the first time, or use System Settings → Privacy & Security → Open Anyway
+3. Press Install everything
 
-Requirements: an Apple Silicon Mac on macOS 14 or later, Nexon's MapleStory Mac launcher, and the MapleSEA installer.
+Requirements: an Apple Silicon Mac on macOS 14 or later, and about 165 GB free during setup.
 
 ### Optional layers
 
@@ -57,7 +60,7 @@ open build/Mac-pleSEA.app
 
 ## Status
 
-Version 1.0 was built and used on one Apple Silicon Mac that was already set up by hand. The graphics switching is tested there. The setup steps (running the installer, writing the launch file, copying the app) follow the guide but have not yet been run from scratch, so please open an issue if one of them fails for you.
+Built and used on one Apple Silicon Mac. Tested there: graphics switching, the overlay switch, reading the download page (40 files and the v255.3 patch, MD5s confirmed), Nexon's signature check (a valid zip passes, a modified one fails) and unpacking the launcher. Not yet run end to end on a fresh Mac: the full 80 GB download and the silent install under Wine. Please open an issue if a step fails for you.
 
 ## Risks
 
@@ -65,7 +68,8 @@ This changes files inside Nexon's MapleStory launcher and runs the game next to 
 
 ## Credits
 
-- The MapleSEA setup steps come from a community guide posted on Reddit
+- The MapleSEA setup steps come from the [r/MapleSEA guide](https://www.reddit.com/r/MapleSEA/comments/1v3gn9r/guide_running_maplesea_on_apple_silicon_mac_nonvm/)
+- See also [hoshinoht/MaplestorySEA-Macos](https://github.com/hoshinoht/MaplestorySEA-Macos), an installer built on the same guide
 - [DXMT](https://github.com/3Shain/dxmt) by 3Shain, MIT licence
 - D3DMetal and the Game Porting Toolkit by Apple
 - Nexon's Mac wrapper is built on CodeWeavers CrossOver
