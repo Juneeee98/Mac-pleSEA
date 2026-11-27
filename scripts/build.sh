@@ -44,4 +44,28 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 codesign -f -s - --deep "$APP" >/dev/null 2>&1
 (cd "$OUT" && ditto -c -k --keepParent Mac-pleSEA.app Mac-pleSEA.zip)
-echo "Built $APP and $OUT/Mac-pleSEA.zip"
+
+# Drag-and-drop disk image: the app, a shortcut to Applications and a note on the first open
+STAGE="$OUT/dmg"; mkdir -p "$STAGE"
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"
+cat > "$STAGE/If macOS blocks it.txt" <<'NOTE'
+Mac-pleSEA is not notarized by Apple, so macOS blocks the first open.
+
+1. Drag Mac-pleSEA into Applications
+2. Open it once. macOS says it cannot verify the app. Press Done
+3. Open System Settings, then Privacy & Security
+4. Scroll to Security, find "Mac-pleSEA was blocked", press Open Anyway
+5. Confirm with your password or Touch ID, then press Open Anyway again
+
+After that it opens normally.
+
+Or in Terminal:
+xattr -dr com.apple.quarantine /Applications/Mac-pleSEA.app
+
+Only do this for a copy downloaded from
+https://github.com/Juneeee98/Mac-pleSEA/releases
+NOTE
+hdiutil create -quiet -volname "Mac-pleSEA" -srcfolder "$STAGE" -ov -format UDZO "$OUT/Mac-pleSEA.dmg"
+rm -rf "$STAGE"
+echo "Built $APP, $OUT/Mac-pleSEA.dmg and $OUT/Mac-pleSEA.zip"

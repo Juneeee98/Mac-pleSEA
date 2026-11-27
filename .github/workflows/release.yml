@@ -16,11 +16,11 @@ jobs:
       - name: Build
         run: VERSION="${GITHUB_REF_NAME#v}" scripts/build.sh
       - name: Checksum
-        run: cd build && shasum -a 256 Mac-pleSEA.zip > Mac-pleSEA.zip.sha256 && cat Mac-pleSEA.zip.sha256
+        run: cd build && shasum -a 256 Mac-pleSEA.dmg > Mac-pleSEA.dmg.sha256 && shasum -a 256 Mac-pleSEA.zip > Mac-pleSEA.zip.sha256 && cat *.sha256
       - name: Upload to the release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Mac-pleSEA ${GITHUB_REF_NAME#v}" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" build/Mac-pleSEA.zip build/Mac-pleSEA.zip.sha256 --clobber
+          gh release upload "$GITHUB_REF_NAME" build/Mac-pleSEA.dmg build/Mac-pleSEA.dmg.sha256 build/Mac-pleSEA.zip build/Mac-pleSEA.zip.sha256 --clobber

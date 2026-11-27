@@ -34,11 +34,36 @@ It checks for about 165 GB of free space before downloading, since the parts and
 
 ## Install
 
-1. Download `Mac-pleSEA.zip` and its `.sha256` from [Releases](../../releases), and check it: `shasum -a 256 -c Mac-pleSEA.zip.sha256`
-2. Move `Mac-pleSEA.app` to Applications. It is ad-hoc signed, not notarized, so open it with right-click → Open the first time, or use System Settings → Privacy & Security → Open Anyway
-3. Press Install everything
+1. Download **`Mac-pleSEA.dmg`** from [Releases](../../releases/latest)
+2. Open it and drag **Mac-pleSEA** into **Applications**
+3. Open Mac-pleSEA from Applications. The first time, macOS blocks it, because the app is not notarized by Apple (that needs a paid developer account). Allow it once:
+   1. On the "cannot verify" message, press **Done**
+   2. Open **System Settings → Privacy & Security**
+   3. Under Security, next to "Mac-pleSEA was blocked", press **Open Anyway**
+   4. Confirm with your password or Touch ID and press **Open Anyway** again
+
+   From then on it opens normally. The same steps are in the disk image as `If macOS blocks it.txt`
+4. Press **Install everything**
 
 Requirements: an Apple Silicon Mac on macOS 14 or later, and about 165 GB free during setup.
+
+<details>
+<summary>Check the download, or allow it from Terminal</summary>
+
+Each release also has a `.sha256` file, built by GitHub Actions from this repository:
+
+```sh
+shasum -a 256 -c Mac-pleSEA.dmg.sha256
+```
+
+Instead of System Settings you can clear the quarantine flag. Only do this for a copy from this repository's releases:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Mac-pleSEA.app
+```
+
+A `.zip` of the app is attached to each release as well.
+</details>
 
 ### Optional layers
 
